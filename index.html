@@ -3,32 +3,29 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Simulador Interactivo - Planta de Agua (3 Estanques / 3 Bombas)</title>
+  <title>Simulador Planta de Agua — Circuito Posterior, Frontal y Llenado Aéreo</title>
   <style>
     * { box-sizing: border-box; font-family: Arial, Helvetica, sans-serif; }
     body {
       margin: 0;
-      padding: 20px;
+      padding: 18px;
       background-color: #ffffff;
       color: #111111;
     }
-    .container {
-      max-width: 1120px;
-      margin: 0 auto;
-    }
+    .container { max-width: 1160px; margin: 0 auto; }
     header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
       flex-wrap: wrap;
       gap: 10px;
     }
-    h1 { font-size: 20px; margin: 0; }
-    .subtitle { font-size: 13px; color: #555; margin-top: 4px; }
-    .controls { display: flex; gap: 8px; flex-wrap: wrap; }
+    h1 { font-size: 19px; margin: 0; }
+    .subtitle { font-size: 12px; color: #555; margin-top: 3px; }
+    .controls { display: flex; gap: 7px; flex-wrap: wrap; }
     button {
-      padding: 7px 12px;
+      padding: 7px 11px;
       font-size: 12px;
       border: 1px solid #333;
       background: #fff;
@@ -37,27 +34,23 @@
       border-radius: 4px;
     }
     button:hover { background: #f0f0f0; }
-    button.active-btn {
-      background: #111;
-      color: #fff;
-    }
     .dashboard {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
       gap: 10px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
     .card {
       border: 1px solid #ccc;
       border-radius: 6px;
-      padding: 10px 12px;
+      padding: 9px 12px;
       background: #fafafa;
     }
     .card-label { font-size: 11px; color: #555; }
-    .card-value { font-size: 18px; font-weight: bold; margin-top: 4px; }
+    .card-value { font-size: 17px; font-weight: bold; margin-top: 3px; }
     .alert {
       display: none;
-      padding: 10px 14px;
+      padding: 9px 14px;
       margin-bottom: 12px;
       border-radius: 6px;
       background: #ffebee;
@@ -72,11 +65,7 @@
       background: #fff;
       overflow-x: auto;
     }
-    svg {
-      display: block;
-      margin: 0 auto;
-      user-select: none;
-    }
+    svg { display: block; margin: 0 auto; user-select: none; }
     .pipe {
       fill: none;
       stroke: #cfd8dc;
@@ -84,12 +73,24 @@
       stroke-linecap: round;
       stroke-linejoin: round;
     }
-    .pipe-aerial {
+    .pipe-post {
       fill: none;
       stroke: #b0bec5;
-      stroke-width: 12;
+      stroke-width: 14;
       stroke-linecap: round;
       stroke-linejoin: round;
+    }
+    .pipe-aerial-shadow {
+      fill: none;
+      stroke: rgba(0,0,0,0.18);
+      stroke-width: 13;
+      stroke-linecap: round;
+    }
+    .pipe-aerial {
+      fill: none;
+      stroke: #78909c;
+      stroke-width: 11;
+      stroke-linecap: round;
     }
     .pipe-water {
       fill: none;
@@ -105,9 +106,21 @@
       stroke-dasharray: 12 10;
       animation: flow 0.75s linear infinite;
     }
+    .pipe-water.reverse {
+      opacity: 1;
+      stroke-dasharray: 12 10;
+      animation: flowRev 0.75s linear infinite;
+    }
+    .pipe-water.drain {
+      stroke: #00897b;
+    }
     @keyframes flow {
       from { stroke-dashoffset: 22; }
       to { stroke-dashoffset: 0; }
+    }
+    @keyframes flowRev {
+      from { stroke-dashoffset: 0; }
+      to { stroke-dashoffset: 22; }
     }
     .valve-group, .pump-group { cursor: pointer; }
     .valve-box, .pump-box {
@@ -123,7 +136,7 @@
     .pump-error { fill: #c62828; }
     .box-text {
       fill: #fff;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: bold;
       text-anchor: middle;
       dominant-baseline: central;
@@ -131,10 +144,11 @@
     }
     .label { font-size: 12px; fill: #111; font-weight: bold; }
     .sublabel { font-size: 11px; fill: #444; }
-    .arrow { fill: #0d47a1; opacity: 0.25; transition: opacity 0.2s; }
+    .arrow { fill: #0d47a1; opacity: 0.2; transition: opacity 0.2s; }
     .arrow.on { opacity: 1; }
+    .arrow.drain-arr { fill: #00695c; }
     .legend {
-      margin-top: 12px;
+      margin-top: 10px;
       font-size: 12px;
       color: #444;
       display: flex;
@@ -155,12 +169,13 @@
   <div class="container">
     <header>
       <div>
-        <h1>Planta de Agua — Llenado Aéreo Mecánico y 3 Bombas</h1>
-        <div class="subtitle">Haz clic en cualquier válvula (V) o bomba para operar. Llenado aéreo: 1° E1 (50%), 2° E2 (30%), 3° E3 (20%).</div>
+        <h1>Planta de Agua — Circuito Posterior (Desagüe / Bomba 1), Frontal (Bombas 2-3) y Llenado Aéreo</h1>
+        <div class="subtitle">Haz clic en cualquier válvula (V) o bomba. Llenado aéreo sobre estanques: 1° E1 (50%), 2° E2 (30%), 3° E3 (20%).</div>
       </div>
       <div class="controls">
-        <button onclick="setEmpty()">Vaciar Estanques (20%)</button>
-        <button onclick="refillTanks()">Llenar al 100%</button>
+        <button onclick="setDrainBack()">Desaguar por Atrás</button>
+        <button onclick="setEmpty()">Vaciar (20%)</button>
+        <button onclick="refillTanks()">Llenar (100%)</button>
         <button onclick="setAllValves(true)">Abrir Válvulas</button>
         <button onclick="setAllValves(false)">Cerrar Válvulas</button>
       </div>
@@ -175,182 +190,249 @@
       </div>
       <div class="card">
         <div class="card-label">Reparto Llenado Aéreo</div>
-        <div class="card-value" id="fillDist" style="font-size:14px;">E1: 50% | E2: 30% | E3: 20%</div>
+        <div class="card-value" id="fillDist" style="font-size:13px;">E1: 50% | E2: 30% | E3: 20%</div>
       </div>
       <div class="card">
-        <div class="card-label">Caudal Bombas</div>
+        <div class="card-label">Caudal Salida Bombas</div>
         <div class="card-value" id="flowRate">0,0 L/s</div>
       </div>
       <div class="card">
-        <div class="card-label">Presión Línea</div>
+        <div class="card-label">Presión Estimada</div>
         <div class="card-value" id="pressure">0,0 bar</div>
       </div>
     </div>
 
     <div class="canvas-wrapper">
-      <svg id="plantSvg" width="1060" height="620" viewBox="0 0 1060 620">
+      <svg id="plantSvg" width="1120" height="650" viewBox="0 0 1120 650">
         <defs>
-          <clipPath id="clipE3"><circle cx="210" cy="230" r="54" /></clipPath>
-          <clipPath id="clipE2"><circle cx="460" cy="230" r="54" /></clipPath>
-          <clipPath id="clipE1"><circle cx="710" cy="230" r="54" /></clipPath>
+          <clipPath id="clipE3"><circle cx="220" cy="265" r="56" /></clipPath>
+          <clipPath id="clipE2"><circle cx="470" cy="265" r="56" /></clipPath>
+          <clipPath id="clipE1"><circle cx="720" cy="265" r="56" /></clipPath>
         </defs>
 
-        <!-- ================= TUBERÍA AÉREA DE LLENADO (E1 -> E2 -> E3) ================= -->
-        <text x="480" y="28" class="label" text-anchor="middle">Tubería Aérea de Llenado Mecánico (Prioridad: E1 → E2 → E3)</text>
+        <!-- ================= 1. CIRCUITO POSTERIOR (ATRÁS: DESAGÜE + BOMBA 1) ================= -->
+        <text x="470" y="28" class="label" text-anchor="middle">Circuito Posterior (Desagüe Trasero y Alimentación Bomba 1)</text>
 
-        <!-- Base tubería aérea -->
-        <path class="pipe-aerial" d="M 960 60 L 210 60" />
-        <path class="pipe-aerial" d="M 710 60 L 710 174" />
-        <path class="pipe-aerial" d="M 460 60 L 460 174" />
-        <path class="pipe-aerial" d="M 210 60 L 210 174" />
+        <!-- Cañería posterior base -->
+        <path class="pipe-post" d="M 60 65 L 720 65" />
+        <path class="pipe-post" d="M 220 65 L 220 208" />
+        <path class="pipe-post" d="M 470 65 L 470 208" />
+        <path class="pipe-post" d="M 720 65 L 720 208" />
 
-        <!-- Agua animada aérea (dirección derecha a izquierda: E1 -> E2 -> E3) -->
-        <path id="wAirMain1" class="pipe-water" d="M 960 60 L 710 60" />
-        <path id="wAirMain2" class="pipe-water" d="M 710 60 L 460 60" />
-        <path id="wAirMain3" class="pipe-water" d="M 460 60 L 210 60" />
-        <path id="wAirE1" class="pipe-water" d="M 710 60 L 710 174" />
-        <path id="wAirE2" class="pipe-water" d="M 460 60 L 460 174" />
-        <path id="wAirE3" class="pipe-water" d="M 210 60 L 210 174" />
+        <!-- Salida posterior hacia Bomba 1 (pasa entre E2 y E1, cruza por debajo del colector frontal) -->
+        <path class="pipe-post" d="M 595 65 L 595 495 L 825 495 L 825 560" />
 
-        <!-- Flechas de flujo aéreas -->
-        <polygon id="arrAir1" class="arrow" points="820,52 806,60 820,68" />
-        <polygon id="arrAir2" class="arrow" points="590,52 576,60 590,68" />
-        <polygon id="arrAir3" class="arrow" points="340,52 326,60 340,68" />
-        <polygon id="arrDropE1" class="arrow" points="702,152 710,166 718,152" />
-        <polygon id="arrDropE2" class="arrow" points="452,152 460,166 468,152" />
-        <polygon id="arrDropE3" class="arrow" points="202,152 210,166 218,152" />
+        <!-- Flujo animado circuito posterior -->
+        <path id="wPostDes" class="pipe-water drain" d="M 220 65 L 60 65" />
+        <path id="wPost3to2" class="pipe-water" d="M 220 65 L 470 65" />
+        <path id="wPost2toJ" class="pipe-water" d="M 470 65 L 595 65" />
+        <path id="wPost1toJ" class="pipe-water" d="M 720 65 L 595 65" />
+        <path id="wPostE3" class="pipe-water" d="M 220 208 L 220 65" />
+        <path id="wPostE2" class="pipe-water" d="M 470 208 L 470 65" />
+        <path id="wPostE1" class="pipe-water" d="M 720 208 L 720 65" />
+        <path id="wPostToB1" class="pipe-water" d="M 595 65 L 595 495 L 825 495 L 825 560" />
+
+        <!-- Flechas circuito posterior -->
+        <polygon id="arrPostDes" class="arrow drain-arr" points="85,57 68,65 85,73" />
+        <polygon id="arrPostB1a" class="arrow" points="587,345 595,360 603,345" />
+        <polygon id="arrPostB1b" class="arrow" points="735,487 750,495 735,503" />
+        <polygon id="arrB1" class="arrow" points="817,530 825,545 833,530" />
+
+        <!-- Válvulas circuito posterior -->
+        <g class="valve-group" onclick="toggleValve('V_DES_POST')">
+          <rect id="box_V_DES_POST" class="valve-box valve-closed" x="115" y="52" width="30" height="26" rx="4" />
+          <text class="box-text" x="130" y="65">V</text>
+          <text x="130" y="44" class="sublabel" text-anchor="middle">Desagüe Atrás</text>
+        </g>
+
+        <g class="valve-group" onclick="toggleValve('VP_32')">
+          <rect id="box_VP_32" class="valve-box valve-open" x="330" y="52" width="30" height="26" rx="4" />
+          <text class="box-text" x="345" y="65">V</text>
+          <text x="345" y="44" class="sublabel" text-anchor="middle">Corte Post.</text>
+        </g>
+
+        <g class="valve-group" onclick="toggleValve('VP_21')">
+          <rect id="box_VP_21" class="valve-box valve-open" x="518" y="52" width="30" height="26" rx="4" />
+          <text class="box-text" x="533" y="65">V</text>
+          <text x="533" y="44" class="sublabel" text-anchor="middle">Corte Post.</text>
+        </g>
+
+        <g class="valve-group" onclick="toggleValve('VP3')">
+          <rect id="box_VP3" class="valve-box valve-open" x="205" y="128" width="30" height="24" rx="4" />
+          <text class="box-text" x="220" y="140">V</text>
+          <text x="242" y="144" class="sublabel">Post. E3</text>
+        </g>
+
+        <g class="valve-group" onclick="toggleValve('VP2')">
+          <rect id="box_VP2" class="valve-box valve-open" x="455" y="128" width="30" height="24" rx="4" />
+          <text class="box-text" x="470" y="140">V</text>
+          <text x="492" y="144" class="sublabel">Post. E2</text>
+        </g>
+
+        <g class="valve-group" onclick="toggleValve('VP1')">
+          <rect id="box_VP1" class="valve-box valve-open" x="705" y="128" width="30" height="24" rx="4" />
+          <text class="box-text" x="720" y="140">V</text>
+          <text x="742" y="144" class="sublabel">Post. E1</text>
+        </g>
+
+        <g class="valve-group" onclick="toggleValve('V_B1')">
+          <rect id="box_V_B1" class="valve-box valve-open" x="580" y="128" width="30" height="24" rx="4" />
+          <text class="box-text" x="595" y="140">V</text>
+          <text x="615" y="144" class="sublabel">A Bomba 1</text>
+        </g>
+
+        <!-- ================= 2. CIRCUITO FRONTAL (CAÑERÍA 110 -> BOMBA 2 Y 3) ================= -->
+        <!-- Bajadas frontales de estanques -->
+        <path class="pipe" d="M 220 323 L 220 420" />
+        <path class="pipe" d="M 470 323 L 470 420" />
+        <path class="pipe" d="M 720 323 L 720 420" />
+
+        <!-- Colector frontal con puente visual sobre la bajada de Bomba 1 en X=595 -->
+        <path class="pipe" d="M 60 420 L 580 420 Q 595 404 610 420 L 1015 420" />
+        <path class="pipe" d="M 920 420 L 920 560" />
+        <path class="pipe" d="M 1015 420 L 1015 560" />
+
+        <!-- Flujo animado circuito frontal -->
+        <path id="wFrontE3" class="pipe-water" d="M 220 323 L 220 420" />
+        <path id="wFrontE2" class="pipe-water" d="M 470 323 L 470 420" />
+        <path id="wFrontE1" class="pipe-water" d="M 720 323 L 720 420" />
+        <path id="wFrontDes" class="pipe-water drain" d="M 220 420 L 60 420" />
+        <path id="wFront3to2" class="pipe-water" d="M 220 420 L 470 420" />
+        <path id="wFront2to1" class="pipe-water" d="M 470 420 L 580 420 Q 595 404 610 420 L 720 420" />
+        <path id="wFrontToB23" class="pipe-water" d="M 720 420 L 1015 420" />
+        <path id="wB2" class="pipe-water" d="M 920 420 L 920 560" />
+        <path id="wB3" class="pipe-water" d="M 1015 420 L 1015 560" />
+
+        <!-- Flechas circuito frontal -->
+        <polygon id="arrFrontDes" class="arrow drain-arr" points="85,412 68,420 85,428" />
+        <polygon id="arrFront1" class="arrow" points="390,412 405,420 390,428" />
+        <polygon id="arrFront2" class="arrow" points="780,412 795,420 780,428" />
+        <polygon id="arrB2" class="arrow" points="912,530 920,545 928,530" />
+        <polygon id="arrB3" class="arrow" points="1007,530 1015,545 1023,530" />
+
+        <!-- Etiquetas Tee -->
+        <text x="220" y="445" class="sublabel" text-anchor="middle">Tee</text>
+        <text x="470" y="445" class="sublabel" text-anchor="middle">Tee</text>
+        <text x="720" y="445" class="sublabel" text-anchor="middle">Tee</text>
+        <text x="345" y="458" class="label" text-anchor="middle">Cañería 110 (Frontal)</text>
+
+        <!-- Válvulas circuito frontal -->
+        <g class="valve-group" onclick="toggleValve('VF_OUT3')">
+          <rect id="box_VF_OUT3" class="valve-box valve-open" x="205" y="352" width="30" height="24" rx="4" />
+          <text class="box-text" x="220" y="364">V</text>
+        </g>
+        <g class="valve-group" onclick="toggleValve('VF_OUT2')">
+          <rect id="box_VF_OUT2" class="valve-box valve-open" x="455" y="352" width="30" height="24" rx="4" />
+          <text class="box-text" x="470" y="364">V</text>
+        </g>
+        <g class="valve-group" onclick="toggleValve('VF_OUT1')">
+          <rect id="box_VF_OUT1" class="valve-box valve-open" x="705" y="352" width="30" height="24" rx="4" />
+          <text class="box-text" x="720" y="364">V</text>
+        </g>
+
+        <g class="valve-group" onclick="toggleValve('V_DES_FRONT')">
+          <rect id="box_V_DES_FRONT" class="valve-box valve-closed" x="115" y="407" width="30" height="26" rx="4" />
+          <text class="box-text" x="130" y="420">V</text>
+          <text x="130" y="398" class="sublabel" text-anchor="middle">Desagüe Front.</text>
+        </g>
+
+        <g class="valve-group" onclick="toggleValve('VF_MED')">
+          <rect id="box_VF_MED" class="valve-box valve-open" x="330" y="407" width="30" height="26" rx="4" />
+          <text class="box-text" x="345" y="420">V</text>
+          <text x="345" y="398" class="sublabel" text-anchor="middle">Corte Front.</text>
+        </g>
+
+        <!-- ================= 3. ESTANQUES (40.000 L c/u) ================= -->
+        <!-- E3 -->
+        <circle cx="220" cy="265" r="58" fill="#f5f5f5" stroke="#111" stroke-width="2.5" />
+        <rect id="fillE3" x="160" y="265" width="120" height="60" fill="#42a5f5" clip-path="url(#clipE3)" />
+        <text x="220" y="274" class="label" text-anchor="middle">E3</text>
+        <text id="lblE3" x="220" y="293" class="sublabel" text-anchor="middle">50% (20.000 L)</text>
+
+        <!-- E2 -->
+        <circle cx="470" cy="265" r="58" fill="#f5f5f5" stroke="#111" stroke-width="2.5" />
+        <rect id="fillE2" x="410" y="265" width="120" height="60" fill="#42a5f5" clip-path="url(#clipE2)" />
+        <text x="470" y="274" class="label" text-anchor="middle">E2</text>
+        <text id="lblE2" x="470" y="293" class="sublabel" text-anchor="middle">50% (20.000 L)</text>
+
+        <!-- E1 -->
+        <circle cx="720" cy="265" r="58" fill="#f5f5f5" stroke="#111" stroke-width="2.5" />
+        <rect id="fillE1" x="660" y="265" width="120" height="60" fill="#42a5f5" clip-path="url(#clipE1)" />
+        <text x="720" y="274" class="label" text-anchor="middle">E1</text>
+        <text id="lblE1" x="720" y="293" class="sublabel" text-anchor="middle">50% (20.000 L)</text>
+
+        <!-- ================= 4. TUBERÍA AÉREA SOBRE LOS ESTANQUES ================= -->
+        <!-- Sombra para dar efecto aéreo -->
+        <path class="pipe-aerial-shadow" d="M 1075 232 L 220 232" />
+        <!-- Cañería aérea -->
+        <path class="pipe-aerial" d="M 1075 227 L 220 227" />
+
+        <!-- Agua aérea (fluye derecha -> izquierda: E1 -> E2 -> E3) -->
+        <path id="wAirIn" class="pipe-water" d="M 1075 227 L 720 227" />
+        <path id="wAir1to2" class="pipe-water" d="M 720 227 L 470 227" />
+        <path id="wAir2to3" class="pipe-water" d="M 470 227 L 220 227" />
+
+        <!-- Etiqueta y flechas aéreas -->
+        <text x="955" y="206" class="label" text-anchor="middle">Tubería Aérea de Llenado</text>
+        <text x="955" y="218" class="sublabel" text-anchor="middle">(1° E1 → 2° E2 → 3° E3)</text>
+        <polygon id="arrAir1" class="arrow" points="845,219 830,227 845,235" />
+        <polygon id="arrAir2" class="arrow" points="600,219 585,227 600,235" />
+        <polygon id="arrAir3" class="arrow" points="350,219 335,227 350,235" />
 
         <!-- Válvula general de alimentación aérea -->
         <g class="valve-group" onclick="toggleValve('V_IN')">
-          <rect id="box_V_IN" class="valve-box valve-open" x="880" y="47" width="32" height="26" rx="4" />
-          <text class="box-text" x="896" y="60">V</text>
-          <text x="896" y="38" class="sublabel" text-anchor="middle">Entrada Agua</text>
+          <rect id="box_V_IN" class="valve-box valve-open" x="1020" y="214" width="32" height="26" rx="4" />
+          <text class="box-text" x="1036" y="227">V</text>
+          <text x="1036" y="252" class="sublabel" text-anchor="middle">Entrada</text>
         </g>
 
-        <!-- Válvulas mecánicas de llenado (Flotadores) -->
-        <g class="valve-group" onclick="toggleValve('VF1')">
-          <rect id="box_VF1" class="valve-box valve-open" x="695" y="102" width="30" height="24" rx="4" />
-          <text class="box-text" x="710" y="114">V</text>
-          <text id="pctE1" x="733" y="118" class="sublabel">Mec. 50%</text>
+        <!-- Válvulas mecánicas (flotadores) SOBRE los estanques -->
+        <g class="valve-group" onclick="toggleValve('VM1')">
+          <rect id="box_VM1" class="valve-box valve-open" x="705" y="215" width="30" height="24" rx="4" />
+          <text class="box-text" x="720" y="227">V</text>
+          <text id="pctE1" x="720" y="251" class="sublabel" text-anchor="middle" style="font-weight:bold;">50%</text>
         </g>
-        <g class="valve-group" onclick="toggleValve('VF2')">
-          <rect id="box_VF2" class="valve-box valve-open" x="445" y="102" width="30" height="24" rx="4" />
-          <text class="box-text" x="460" y="114">V</text>
-          <text id="pctE2" x="483" y="118" class="sublabel">Mec. 30%</text>
+        <g class="valve-group" onclick="toggleValve('VM2')">
+          <rect id="box_VM2" class="valve-box valve-open" x="455" y="215" width="30" height="24" rx="4" />
+          <text class="box-text" x="470" y="227">V</text>
+          <text id="pctE2" x="470" y="251" class="sublabel" text-anchor="middle" style="font-weight:bold;">30%</text>
         </g>
-        <g class="valve-group" onclick="toggleValve('VF3')">
-          <rect id="box_VF3" class="valve-box valve-open" x="195" y="102" width="30" height="24" rx="4" />
-          <text class="box-text" x="210" y="114">V</text>
-          <text id="pctE3" x="233" y="118" class="sublabel">Mec. 20%</text>
-        </g>
-
-        <!-- ================= ESTANQUES (40.000 L c/u) ================= -->
-        <!-- E3 -->
-        <circle cx="210" cy="230" r="56" fill="#f5f5f5" stroke="#111" stroke-width="2.5" />
-        <rect id="fillE3" x="150" y="230" width="120" height="60" fill="#42a5f5" clip-path="url(#clipE3)" />
-        <text x="210" y="222" class="label" text-anchor="middle">E3</text>
-        <text id="lblE3" x="210" y="242" class="sublabel" text-anchor="middle">50% (20.000 L)</text>
-
-        <!-- E2 -->
-        <circle cx="460" cy="230" r="56" fill="#f5f5f5" stroke="#111" stroke-width="2.5" />
-        <rect id="fillE2" x="400" y="230" width="120" height="60" fill="#42a5f5" clip-path="url(#clipE2)" />
-        <text x="460" y="222" class="label" text-anchor="middle">E2</text>
-        <text id="lblE2" x="460" y="242" class="sublabel" text-anchor="middle">50% (20.000 L)</text>
-
-        <!-- E1 -->
-        <circle cx="710" cy="230" r="56" fill="#f5f5f5" stroke="#111" stroke-width="2.5" />
-        <rect id="fillE1" x="650" y="230" width="120" height="60" fill="#42a5f5" clip-path="url(#clipE1)" />
-        <text x="710" y="222" class="label" text-anchor="middle">E1</text>
-        <text id="lblE1" x="710" y="242" class="sublabel" text-anchor="middle">50% (20.000 L)</text>
-
-        <!-- ================= CONTROL ELÉCTRICO ================= -->
-        <rect x="850" y="180" width="160" height="105" rx="6" fill="#fafafa" stroke="#111" stroke-width="2" />
-        <text x="930" y="202" class="label" text-anchor="middle">CONTROL ELÉCTRICO</text>
-        <text id="ctrlMode" x="930" y="224" class="sublabel" text-anchor="middle">Modo: Manual</text>
-        <text id="ctrlPumps" x="930" y="244" class="sublabel" text-anchor="middle">Bombas activas: 0 / 3</text>
-        <text id="ctrlStatus" x="930" y="266" class="sublabel" text-anchor="middle" style="font-weight:bold;">Estado: OK</text>
-
-        <!-- ================= BAJADAS DE ESTANQUES ================= -->
-        <path class="pipe" d="M 210 286 L 210 400" />
-        <path class="pipe" d="M 460 286 L 460 400" />
-        <path class="pipe" d="M 710 286 L 710 400" />
-
-        <path id="wOutE3" class="pipe-water" d="M 210 286 L 210 400" />
-        <path id="wOutE2" class="pipe-water" d="M 460 286 L 460 400" />
-        <path id="wOutE1" class="pipe-water" d="M 710 286 L 710 400" />
-
-        <!-- Válvulas de descarga de estanques -->
-        <g class="valve-group" onclick="toggleValve('V3')">
-          <rect id="box_V3" class="valve-box valve-open" x="195" y="322" width="30" height="24" rx="4" />
-          <text class="box-text" x="210" y="334">V</text>
-        </g>
-        <g class="valve-group" onclick="toggleValve('V2')">
-          <rect id="box_V2" class="valve-box valve-open" x="445" y="322" width="30" height="24" rx="4" />
-          <text class="box-text" x="460" y="334">V</text>
-        </g>
-        <g class="valve-group" onclick="toggleValve('V1')">
-          <rect id="box_V1" class="valve-box valve-open" x="695" y="322" width="30" height="24" rx="4" />
-          <text class="box-text" x="710" y="334">V</text>
+        <g class="valve-group" onclick="toggleValve('VM3')">
+          <rect id="box_VM3" class="valve-box valve-open" x="205" y="215" width="30" height="24" rx="4" />
+          <text class="box-text" x="220" y="227">V</text>
+          <text id="pctE3" x="220" y="251" class="sublabel" text-anchor="middle" style="font-weight:bold;">20%</text>
         </g>
 
-        <!-- ================= COLECTOR INFERIOR Y 3 BOMBAS ================= -->
-        <path class="pipe" d="M 70 400 L 940 400" />
-        <!-- Derivaciones a las 3 bombas -->
-        <path class="pipe" d="M 770 400 L 770 525" />
-        <path class="pipe" d="M 855 400 L 855 525" />
-        <path class="pipe" d="M 940 400 L 940 525" />
+        <!-- ================= 5. CONTROL ELÉCTRICO ================= -->
+        <rect x="865" y="280" width="200" height="105" rx="6" fill="#fafafa" stroke="#111" stroke-width="2" />
+        <text x="965" y="301" class="label" text-anchor="middle">CONTROL ELÉCTRICO</text>
+        <text id="ctrlB1" x="965" y="322" class="sublabel" text-anchor="middle">B1 (Posterior): APAGADA</text>
+        <text id="ctrlB23" x="965" y="341" class="sublabel" text-anchor="middle">B2/B3 (Frontal): 0 / 2</text>
+        <text id="ctrlStatus" x="965" y="365" class="sublabel" text-anchor="middle" style="font-weight:bold;">Estado: OK</text>
 
-        <!-- Agua en colector inferior -->
-        <path id="wBotLeft" class="pipe-water" d="M 210 400 L 70 400" />
-        <path id="wBot3to2" class="pipe-water" d="M 210 400 L 460 400" />
-        <path id="wBot2to1" class="pipe-water" d="M 460 400 L 710 400" />
-        <path id="wBotToB" class="pipe-water" d="M 710 400 L 940 400" />
-        <path id="wB1" class="pipe-water" d="M 770 400 L 770 525" />
-        <path id="wB2" class="pipe-water" d="M 855 400 L 855 525" />
-        <path id="wB3" class="pipe-water" d="M 940 400 L 940 525" />
-
-        <!-- Flechas de flujo colector inferior -->
-        <polygon id="arrBot1" class="arrow" points="325,392 340,400 325,408" />
-        <polygon id="arrBot2" class="arrow" points="575,392 590,400 575,408" />
-        <polygon id="arrB1" class="arrow" points="762,480 770,494 778,480" />
-        <polygon id="arrB2" class="arrow" points="847,480 855,494 863,480" />
-        <polygon id="arrB3" class="arrow" points="932,480 940,494 948,480" />
-
-        <!-- Etiquetas Tee -->
-        <text x="210" y="424" class="sublabel" text-anchor="middle">Tee</text>
-        <text x="460" y="424" class="sublabel" text-anchor="middle">Tee</text>
-        <text x="710" y="424" class="sublabel" text-anchor="middle">Tee</text>
-
-        <!-- Válvula extremo izquierdo y válvula intermedia -->
-        <g class="valve-group" onclick="toggleValve('V_EXT')">
-          <rect id="box_V_EXT" class="valve-box valve-closed" x="120" y="387" width="30" height="26" rx="4" />
-          <text class="box-text" x="135" y="400">V</text>
-          <text x="135" y="378" class="sublabel" text-anchor="middle">Desagüe</text>
-        </g>
-
-        <g class="valve-group" onclick="toggleValve('V_MED')">
-          <rect id="box_V_MED" class="valve-box valve-open" x="320" y="387" width="30" height="26" rx="4" />
-          <text class="box-text" x="335" y="400">V</text>
-          <text x="335" y="378" class="sublabel" text-anchor="middle">Corte Línea</text>
-        </g>
-
-        <!-- ================= 3 BOMBAS ================= -->
+        <!-- ================= 6. BOMBAS ================= -->
+        <!-- Bomba 1 (alimentada desde circuito posterior) -->
         <g class="pump-group" onclick="togglePump('P1')">
-          <rect id="box_P1" class="pump-box pump-off" x="730" y="525" width="80" height="46" rx="6" />
-          <text class="box-text" x="770" y="542">BOMBA 1</text>
-          <text id="lbl_P1" class="box-text" x="770" y="558" style="font-size:10px;">APAGADA</text>
+          <rect id="box_P1" class="pump-box pump-off" x="782" y="560" width="86" height="48" rx="6" />
+          <text class="box-text" x="825" y="576">BOMBA 1</text>
+          <text id="lbl_P1" class="box-text" x="825" y="593" style="font-size:10px;">APAGADA</text>
+          <text x="825" y="622" class="sublabel" text-anchor="middle">(Línea Posterior)</text>
         </g>
 
+        <!-- Bomba 2 (alimentada desde circuito frontal) -->
         <g class="pump-group" onclick="togglePump('P2')">
-          <rect id="box_P2" class="pump-box pump-off" x="815" y="525" width="80" height="46" rx="6" />
-          <text class="box-text" x="855" y="542">BOMBA 2</text>
-          <text id="lbl_P2" class="box-text" x="855" y="558" style="font-size:10px;">APAGADA</text>
+          <rect id="box_P2" class="pump-box pump-off" x="877" y="560" width="86" height="48" rx="6" />
+          <text class="box-text" x="920" y="576">BOMBA 2</text>
+          <text id="lbl_P2" class="box-text" x="920" y="593" style="font-size:10px;">APAGADA</text>
+          <text x="920" y="622" class="sublabel" text-anchor="middle">(Línea Frontal)</text>
         </g>
 
+        <!-- Bomba 3 (alimentada desde circuito frontal) -->
         <g class="pump-group" onclick="togglePump('P3')">
-          <rect id="box_P3" class="pump-box pump-off" x="900" y="525" width="80" height="46" rx="6" />
-          <text class="box-text" x="940" y="542">BOMBA 3</text>
-          <text id="lbl_P3" class="box-text" x="940" y="558" style="font-size:10px;">APAGADA</text>
+          <rect id="box_P3" class="pump-box pump-off" x="972" y="560" width="86" height="48" rx="6" />
+          <text class="box-text" x="1015" y="576">BOMBA 3</text>
+          <text id="lbl_P3" class="box-text" x="1015" y="593" style="font-size:10px;">APAGADA</text>
+          <text x="1015" y="622" class="sublabel" text-anchor="middle">(Línea Frontal)</text>
         </g>
       </svg>
     </div>
@@ -360,21 +442,24 @@
       <span><span class="dot" style="background:#ef6c00;"></span>Flotador Mecánico Cortado (100%)</span>
       <span><span class="dot" style="background:#c62828;"></span>Válvula Cerrada / Falla</span>
       <span><span class="dot" style="background:#1565c0;"></span>Bomba Activa</span>
+      <span><span class="dot" style="background:#00897b;"></span>Flujo de Desagüe</span>
     </div>
   </div>
 
   <script>
     const CAPACITY = 40000;
     const BASE_WEIGHTS = { E1: 0.50, E2: 0.30, E3: 0.20 };
-    const INFLOW_TOTAL = 20; // L/s de la tubería aérea
+    const INFLOW_TOTAL = 20;
 
     const state = {
       tanks: { E1: 20000, E2: 20000, E3: 20000 },
       valves: {
-        V_IN: true,
-        VF1: true, VF2: true, VF3: true,
-        V1: true, V2: true, V3: true,
-        V_MED: true, V_EXT: false
+        // Aéreas
+        V_IN: true, VM1: true, VM2: true, VM3: true,
+        // Posteriores
+        V_DES_POST: false, VP_32: true, VP_21: true, VP3: true, VP2: true, VP1: true, V_B1: true,
+        // Frontales
+        V_DES_FRONT: false, VF_MED: true, VF_OUT3: true, VF_OUT2: true, VF_OUT1: true
       },
       pumps: { P1: false, P2: false, P3: false }
     };
@@ -391,7 +476,20 @@
 
     function setAllValves(open) {
       for (const k in state.valves) {
-        state.valves[k] = (k === 'V_EXT') ? false : open;
+        if (k === 'V_DES_POST' || k === 'V_DES_FRONT') state.valves[k] = false;
+        else state.valves[k] = open;
+      }
+      updateUI();
+    }
+
+    function setDrainBack() {
+      state.valves.V_DES_POST = !state.valves.V_DES_POST;
+      if (state.valves.V_DES_POST) {
+        state.valves.VP3 = true;
+        state.valves.VP2 = true;
+        state.valves.VP1 = true;
+        state.valves.VP_32 = true;
+        state.valves.VP_21 = true;
       }
       updateUI();
     }
@@ -410,119 +508,181 @@
       updateUI();
     }
 
+    // Conectividad hidráulica separada por circuito
+    function getReachableTanks(startNode, edges) {
+      const adj = {};
+      edges.forEach(([a, b, open]) => {
+        if (!open) return;
+        if (!adj[a]) adj[a] = [];
+        if (!adj[b]) adj[b] = [];
+        adj[a].push(b);
+        adj[b].push(a);
+      });
+      const visited = new Set([startNode]);
+      const queue = [startNode];
+      const tanks = [];
+      while (queue.length) {
+        const u = queue.shift();
+        if (u === 'E1' || u === 'E2' || u === 'E3') {
+          if (state.tanks[u] > 0) tanks.push(u);
+        }
+        (adj[u] || []).forEach(v => {
+          if (!visited.has(v)) {
+            visited.add(v);
+            queue.push(v);
+          }
+        });
+      }
+      return tanks;
+    }
+
     function stepSimulation() {
       const dt = 0.2;
       const timeScale = 35;
+      const v = state.valves;
 
-      // 1. Llenado aéreo mecánico proporcional (50% E1, 30% E2, 20% E3)
+      // 1. Llenado aéreo proporcional (E1 50%, E2 30%, E3 20%)
       const activeFill = { E1: false, E2: false, E3: false };
       let activeWeightSum = 0;
-
-      if (state.valves.V_IN) {
-        if (state.valves.VF1 && state.tanks.E1 < CAPACITY) { activeFill.E1 = true; activeWeightSum += BASE_WEIGHTS.E1; }
-        if (state.valves.VF2 && state.tanks.E2 < CAPACITY) { activeFill.E2 = true; activeWeightSum += BASE_WEIGHTS.E2; }
-        if (state.valves.VF3 && state.tanks.E3 < CAPACITY) { activeFill.E3 = true; activeWeightSum += BASE_WEIGHTS.E3; }
+      if (v.V_IN) {
+        if (v.VM1 && state.tanks.E1 < CAPACITY) { activeFill.E1 = true; activeWeightSum += BASE_WEIGHTS.E1; }
+        if (v.VM2 && state.tanks.E2 < CAPACITY) { activeFill.E2 = true; activeWeightSum += BASE_WEIGHTS.E2; }
+        if (v.VM3 && state.tanks.E3 < CAPACITY) { activeFill.E3 = true; activeWeightSum += BASE_WEIGHTS.E3; }
       }
-
       const shares = { E1: 0, E2: 0, E3: 0 };
       if (activeWeightSum > 0) {
         ['E1', 'E2', 'E3'].forEach(t => {
           if (activeFill[t]) {
             shares[t] = BASE_WEIGHTS[t] / activeWeightSum;
-            const added = INFLOW_TOTAL * shares[t] * dt * timeScale;
-            state.tanks[t] = Math.min(CAPACITY, state.tanks[t] + added);
+            state.tanks[t] = Math.min(CAPACITY, state.tanks[t] + INFLOW_TOTAL * shares[t] * dt * timeScale);
           }
         });
       }
 
-      // 2. Estanques con ruta abierta hacia bombas
-      const connectedToPumps = [];
-      if (state.valves.V1 && state.tanks.E1 > 0) connectedToPumps.push('E1');
-      if (state.valves.V2 && state.tanks.E2 > 0) connectedToPumps.push('E2');
-      if (state.valves.V3 && state.valves.V_MED && state.tanks.E3 > 0) connectedToPumps.push('E3');
+      // 2. Grafos de circuito posterior y circuito frontal
+      const postEdges = [
+        ['E3', 'PN3', v.VP3],
+        ['E2', 'PN2', v.VP2],
+        ['E1', 'PN1', v.VP1],
+        ['PN3', 'PDES', v.V_DES_POST],
+        ['PN3', 'PN2', v.VP_32],
+        ['PN2', 'PJ', v.VP_21],
+        ['PN1', 'PJ', true],
+        ['PJ', 'PB1', v.V_B1]
+      ];
 
-      // 3. Desagüe izquierdo
-      if (state.valves.V_EXT) {
-        const drainList = [];
-        if (state.valves.V3 && state.tanks.E3 > 0) drainList.push('E3');
-        if (state.valves.V2 && state.valves.V_MED && state.tanks.E2 > 0) drainList.push('E2');
-        if (state.valves.V1 && state.valves.V_MED && state.tanks.E1 > 0) drainList.push('E1');
-        drainList.forEach(t => {
-          state.tanks[t] = Math.max(0, state.tanks[t] - (10 * dt * timeScale) / drainList.length);
-        });
+      const frontEdges = [
+        ['E3', 'FN3', v.VF_OUT3],
+        ['E2', 'FN2', v.VF_OUT2],
+        ['E1', 'FN1', v.VF_OUT1],
+        ['FN3', 'FDES', v.V_DES_FRONT],
+        ['FN3', 'FN2', v.VF_MED],
+        ['FN2', 'FN1', true],
+        ['FN1', 'FB23', true]
+      ];
+
+      const tanksB1 = getReachableTanks('PB1', postEdges);
+      const tanksPostDes = v.V_DES_POST ? getReachableTanks('PDES', postEdges) : [];
+      const tanksB23 = getReachableTanks('FB23', frontEdges);
+      const tanksFrontDes = v.V_DES_FRONT ? getReachableTanks('FDES', frontEdges) : [];
+
+      // 3. Desagüe posterior y frontal
+      if (tanksPostDes.length > 0) {
+        const drainRate = (14 * dt * timeScale) / tanksPostDes.length;
+        tanksPostDes.forEach(t => state.tanks[t] = Math.max(0, state.tanks[t] - drainRate));
+      }
+      if (tanksFrontDes.length > 0) {
+        const drainRate = (12 * dt * timeScale) / tanksFrontDes.length;
+        tanksFrontDes.forEach(t => state.tanks[t] = Math.max(0, state.tanks[t] - drainRate));
       }
 
-      // 4. Vasos comunicantes en línea inferior
+      // 4. Vasos comunicantes por ambos circuitos
       const equalize = (a, b) => {
-        const diff = state.tanks[a] - state.tanks[b];
-        const transfer = diff * 0.06;
+        const transfer = (state.tanks[a] - state.tanks[b]) * 0.05;
         state.tanks[a] -= transfer;
         state.tanks[b] += transfer;
       };
-      if (state.valves.V1 && state.valves.V2) equalize('E1', 'E2');
-      if (state.valves.V2 && state.valves.V3 && state.valves.V_MED) equalize('E2', 'E3');
-      if (state.valves.V1 && state.valves.V3 && state.valves.V_MED) equalize('E1', 'E3');
+      if ((v.VP1 && v.VP2 && v.VP_21) || (v.VF_OUT1 && v.VF_OUT2)) equalize('E1', 'E2');
+      if ((v.VP2 && v.VP3 && v.VP_32) || (v.VF_OUT2 && v.VF_OUT3 && v.VF_MED)) equalize('E2', 'E3');
 
-      // 5. Operación de las 3 bombas
-      const activePumpsCount = (state.pumps.P1 ? 1 : 0) + (state.pumps.P2 ? 1 : 0) + (state.pumps.P3 ? 1 : 0);
+      // 5. Operación independiente de bombas
       let flowRate = 0;
-      let pressure = 0;
-      let cavitation = false;
+      let activeValidPumps = 0;
+      let cavB1 = false;
+      let cavB23 = false;
 
-      if (activePumpsCount > 0) {
-        if (connectedToPumps.length === 0) {
-          cavitation = true;
+      if (state.pumps.P1) {
+        if (tanksB1.length === 0) {
+          cavB1 = true;
         } else {
-          flowRate = activePumpsCount === 1 ? 13.0 : activePumpsCount === 2 ? 24.5 : 34.0;
-          pressure = activePumpsCount === 1 ? 2.2 : activePumpsCount === 2 ? 4.8 : 6.4;
-          const drainPerTank = (flowRate * dt * timeScale) / connectedToPumps.length;
-          connectedToPumps.forEach(t => {
-            state.tanks[t] = Math.max(0, state.tanks[t] - drainPerTank);
-          });
+          activeValidPumps++;
+          flowRate += 12.5;
+          const drain = (12.5 * dt * timeScale) / tanksB1.length;
+          tanksB1.forEach(t => state.tanks[t] = Math.max(0, state.tanks[t] - drain));
         }
       }
 
-      updateUI(flowRate, pressure, activePumpsCount, cavitation, connectedToPumps, shares);
+      const b23Count = (state.pumps.P2 ? 1 : 0) + (state.pumps.P3 ? 1 : 0);
+      if (b23Count > 0) {
+        if (tanksB23.length === 0) {
+          cavB23 = true;
+        } else {
+          activeValidPumps += b23Count;
+          const q = b23Count === 1 ? 13.0 : 24.5;
+          flowRate += q;
+          const drain = (q * dt * timeScale) / tanksB23.length;
+          tanksB23.forEach(t => state.tanks[t] = Math.max(0, state.tanks[t] - drain));
+        }
+      }
+
+      const pressure = activeValidPumps === 0 ? 0 : activeValidPumps === 1 ? 2.2 : activeValidPumps === 2 ? 4.8 : 6.4;
+
+      updateUI({
+        flowRate, pressure, cavB1, cavB23, shares,
+        tanksB1, tanksPostDes, tanksB23, tanksFrontDes, b23Count
+      });
     }
 
-    function updateUI(
-      flowRate = 0, pressure = 0, activePumpsCount = 0, cavitation = false,
-      connectedToPumps = [], shares = { E1: 0, E2: 0, E3: 0 }
-    ) {
+    function updateUI(sim = {
+      flowRate: 0, pressure: 0, cavB1: false, cavB23: false,
+      shares: { E1: 0, E2: 0, E3: 0 },
+      tanksB1: [], tanksPostDes: [], tanksB23: [], tanksFrontDes: [], b23Count: 0
+    }) {
       // Válvulas estándar
-      ['V_IN', 'V1', 'V2', 'V3', 'V_MED', 'V_EXT'].forEach(id => {
+      ['V_IN', 'V_DES_POST', 'VP_32', 'VP_21', 'VP3', 'VP2', 'VP1', 'V_B1',
+       'V_DES_FRONT', 'VF_MED', 'VF_OUT3', 'VF_OUT2', 'VF_OUT1'].forEach(id => {
         const el = document.getElementById('box_' + id);
+        if (!el) return;
         el.classList.toggle('valve-open', state.valves[id]);
         el.classList.toggle('valve-closed', !state.valves[id]);
       });
 
-      // Válvulas mecánicas (flotadores)
-      [['VF1', 'E1'], ['VF2', 'E2'], ['VF3', 'E3']].forEach(([vid, tid]) => {
+      // Válvulas mecánicas aéreas
+      [['VM1', 'E1'], ['VM2', 'E2'], ['VM3', 'E3']].forEach(([vid, tid]) => {
         const el = document.getElementById('box_' + vid);
         el.classList.remove('valve-open', 'valve-closed', 'valve-mech-full');
-        if (!state.valves[vid]) {
-          el.classList.add('valve-closed');
-        } else if (state.tanks[tid] >= CAPACITY) {
-          el.classList.add('valve-mech-full');
-        } else {
-          el.classList.add('valve-open');
-        }
-        document.getElementById('pct' + tid).textContent = `Mec. ${Math.round(shares[tid] * 100)}%`;
+        if (!state.valves[vid]) el.classList.add('valve-closed');
+        else if (state.tanks[tid] >= CAPACITY) el.classList.add('valve-mech-full');
+        else el.classList.add('valve-open');
+        document.getElementById('pct' + tid).textContent = `${Math.round(sim.shares[tid] * 100)}%`;
       });
 
       // Bombas
-      ['P1', 'P2', 'P3'].forEach(p => {
-        const box = document.getElementById('box_' + p);
-        const lbl = document.getElementById('lbl_' + p);
+      const updatePumpBox = (pid, isOn, isCav) => {
+        const box = document.getElementById('box_' + pid);
+        const lbl = document.getElementById('lbl_' + pid);
         box.classList.remove('pump-on', 'pump-off', 'pump-error');
-        if (state.pumps[p]) {
-          box.classList.add(cavitation ? 'pump-error' : 'pump-on');
-          lbl.textContent = cavitation ? 'EN SECO' : 'ACTIVA';
+        if (isOn) {
+          box.classList.add(isCav ? 'pump-error' : 'pump-on');
+          lbl.textContent = isCav ? 'EN SECO' : 'ACTIVA';
         } else {
           box.classList.add('pump-off');
           lbl.textContent = 'APAGADA';
         }
-      });
+      };
+      updatePumpBox('P1', state.pumps.P1, sim.cavB1);
+      updatePumpBox('P2', state.pumps.P2, sim.cavB23);
+      updatePumpBox('P3', state.pumps.P3, sim.cavB23);
 
       // Estanques
       let totalVol = 0;
@@ -530,65 +690,102 @@
         const vol = state.tanks[t];
         totalVol += vol;
         const pct = Math.round((vol / CAPACITY) * 100);
-        const h = (vol / CAPACITY) * 112;
+        const h = (vol / CAPACITY) * 114;
         const fillRect = document.getElementById('fill' + t);
-        fillRect.setAttribute('y', 286 - h);
+        fillRect.setAttribute('y', 322 - h);
         fillRect.setAttribute('height', h);
         document.getElementById('lbl' + t).textContent = `${pct}% (${Math.round(vol).toLocaleString('es-CL')} L)`;
       });
 
-      // Tablero superior y control eléctrico
+      // Tablero y Control Eléctrico
       document.getElementById('totalVol').textContent = `${Math.round(totalVol).toLocaleString('es-CL')} L`;
       document.getElementById('fillDist').textContent =
-        `E1: ${Math.round(shares.E1*100)}% | E2: ${Math.round(shares.E2*100)}% | E3: ${Math.round(shares.E3*100)}%`;
-      document.getElementById('flowRate').textContent = `${flowRate.toFixed(1).replace('.', ',')} L/s`;
-      document.getElementById('pressure').textContent = `${pressure.toFixed(1).replace('.', ',')} bar`;
-      document.getElementById('ctrlPumps').textContent = `Bombas activas: ${activePumpsCount} / 3`;
-      document.getElementById('ctrlStatus').textContent = cavitation ? 'Estado: FALLA SUCCIÓN' : 'Estado: OK';
+        `E1: ${Math.round(sim.shares.E1*100)}% | E2: ${Math.round(sim.shares.E2*100)}% | E3: ${Math.round(sim.shares.E3*100)}%`;
+      document.getElementById('flowRate').textContent = `${sim.flowRate.toFixed(1).replace('.', ',')} L/s`;
+      document.getElementById('pressure').textContent = `${sim.pressure.toFixed(1).replace('.', ',')} bar`;
 
+      document.getElementById('ctrlB1').textContent =
+        `B1 (Posterior): ${state.pumps.P1 ? (sim.cavB1 ? 'FALLA' : 'ACTIVA') : 'APAGADA'}`;
+      document.getElementById('ctrlB23').textContent =
+        `B2/B3 (Frontal): ${sim.b23Count} / 2`;
+      document.getElementById('ctrlStatus').textContent =
+        (sim.cavB1 || sim.cavB23) ? 'Estado: FALLA SUCCIÓN' : 'Estado: OK';
+
+      // Alertas
       const alertBox = document.getElementById('alertBox');
-      alertBox.style.display = cavitation ? 'block' : 'none';
-      if (cavitation) {
-        alertBox.textContent = 'ALERTA: Bomba(s) trabajando en seco (válvulas cerradas o estanques sin agua).';
-      }
+      const msgs = [];
+      if (sim.cavB1) msgs.push('Bomba 1 sin agua desde el circuito posterior.');
+      if (sim.cavB23) msgs.push('Bomba 2/3 sin agua desde el circuito frontal.');
+      alertBox.style.display = msgs.length ? 'block' : 'none';
+      alertBox.textContent = msgs.length ? 'ALERTA: ' + msgs.join(' ') : '';
 
-      // Flujos y flechas aéreas
-      const f1 = shares.E1 > 0, f2 = shares.E2 > 0, f3 = shares.E3 > 0;
-      const setFlow = (id, on) => document.getElementById(id).classList.toggle('active', on);
+      // Animaciones de flujo
+      const setFlow = (id, on, reverse = false) => {
+        const el = document.getElementById(id);
+        el.classList.remove('active', 'reverse');
+        if (on) el.classList.add(reverse ? 'reverse' : 'active');
+      };
       const setArr = (id, on) => document.getElementById(id).classList.toggle('on', on);
 
-      setFlow('wAirMain1', f1 || f2 || f3);
-      setFlow('wAirMain2', f2 || f3);
-      setFlow('wAirMain3', f3);
-      setFlow('wAirE1', f1);
-      setFlow('wAirE2', f2);
-      setFlow('wAirE3', f3);
-
+      // 1) Flujo aéreo
+      const f1 = sim.shares.E1 > 0, f2 = sim.shares.E2 > 0, f3 = sim.shares.E3 > 0;
+      setFlow('wAirIn', f1 || f2 || f3);
+      setFlow('wAir1to2', f2 || f3);
+      setFlow('wAir2to3', f3);
       setArr('arrAir1', f1 || f2 || f3);
       setArr('arrAir2', f2 || f3);
       setArr('arrAir3', f3);
-      setArr('arrDropE1', f1);
-      setArr('arrDropE2', f2);
-      setArr('arrDropE3', f3);
 
-      // Flujos y flechas inferiores
-      const pumping = activePumpsCount > 0 && !cavitation;
-      setFlow('wOutE1', pumping && connectedToPumps.includes('E1'));
-      setFlow('wOutE2', pumping && connectedToPumps.includes('E2'));
-      setFlow('wOutE3', (pumping && connectedToPumps.includes('E3')) || (state.valves.V_EXT && state.valves.V3 && state.tanks.E3 > 0));
-      setFlow('wBotLeft', state.valves.V_EXT && (state.tanks.E3 > 0 || state.tanks.E2 > 0 || state.tanks.E1 > 0));
-      setFlow('wBot3to2', pumping && connectedToPumps.includes('E3'));
-      setFlow('wBot2to1', pumping && (connectedToPumps.includes('E2') || connectedToPumps.includes('E3')));
-      setFlow('wBotToB', pumping);
-      setFlow('wB1', pumping && state.pumps.P1);
-      setFlow('wB2', pumping && state.pumps.P2);
-      setFlow('wB3', pumping && state.pumps.P3);
+      // 2) Flujo posterior
+      const p1Run = state.pumps.P1 && !sim.cavB1;
+      const pDesRun = sim.tanksPostDes.length > 0;
+      setFlow('wPostDes', pDesRun);
+      setArr('arrPostDes', pDesRun);
 
-      setArr('arrBot1', pumping && connectedToPumps.includes('E3'));
-      setArr('arrBot2', pumping && (connectedToPumps.includes('E2') || connectedToPumps.includes('E3')));
-      setArr('arrB1', pumping && state.pumps.P1);
-      setArr('arrB2', pumping && state.pumps.P2);
-      setArr('arrB3', pumping && state.pumps.P3);
+      setFlow('wPostE3', (p1Run && sim.tanksB1.includes('E3')) || sim.tanksPostDes.includes('E3'));
+      setFlow('wPostE2', (p1Run && sim.tanksB1.includes('E2')) || sim.tanksPostDes.includes('E2'));
+      setFlow('wPostE1', (p1Run && sim.tanksB1.includes('E1')) || sim.tanksPostDes.includes('E1'));
+
+      const post32ToRight = p1Run && sim.tanksB1.includes('E3');
+      const post32ToLeft = pDesRun && (sim.tanksPostDes.includes('E2') || sim.tanksPostDes.includes('E1'));
+      setFlow('wPost3to2', post32ToRight || post32ToLeft, !post32ToRight && post32ToLeft);
+
+      const post2JToRight = p1Run && (sim.tanksB1.includes('E2') || sim.tanksB1.includes('E3'));
+      const post2JToLeft = pDesRun && sim.tanksPostDes.includes('E1');
+      setFlow('wPost2toJ', post2JToRight || post2JToLeft, !post2JToRight && post2JToLeft);
+
+      setFlow('wPost1toJ', (p1Run && sim.tanksB1.includes('E1')) || (pDesRun && sim.tanksPostDes.includes('E1')));
+      setFlow('wPostToB1', p1Run);
+      setArr('arrPostB1a', p1Run);
+      setArr('arrPostB1b', p1Run);
+      setArr('arrB1', p1Run);
+
+      // 3) Flujo frontal
+      const b23Run = sim.b23Count > 0 && !sim.cavB23;
+      const fDesRun = sim.tanksFrontDes.length > 0;
+      setFlow('wFrontDes', fDesRun);
+      setArr('arrFrontDes', fDesRun);
+
+      setFlow('wFrontE3', (b23Run && sim.tanksB23.includes('E3')) || sim.tanksFrontDes.includes('E3'));
+      setFlow('wFrontE2', (b23Run && sim.tanksB23.includes('E2')) || sim.tanksFrontDes.includes('E2'));
+      setFlow('wFrontE1', (b23Run && sim.tanksB23.includes('E1')) || sim.tanksFrontDes.includes('E1'));
+
+      const f32Right = b23Run && sim.tanksB23.includes('E3');
+      const f32Left = fDesRun && (sim.tanksFrontDes.includes('E2') || sim.tanksFrontDes.includes('E1'));
+      setFlow('wFront3to2', f32Right || f32Left, !f32Right && f32Left);
+
+      const f21Right = b23Run && (sim.tanksB23.includes('E2') || sim.tanksB23.includes('E3'));
+      const f21Left = fDesRun && sim.tanksFrontDes.includes('E1');
+      setFlow('wFront2to1', f21Right || f21Left, !f21Right && f21Left);
+
+      setFlow('wFrontToB23', b23Run);
+      setFlow('wB2', b23Run && state.pumps.P2);
+      setFlow('wB3', b23Run && state.pumps.P3);
+
+      setArr('arrFront1', f32Right);
+      setArr('arrFront2', b23Run);
+      setArr('arrB2', b23Run && state.pumps.P2);
+      setArr('arrB3', b23Run && state.pumps.P3);
     }
 
     setInterval(stepSimulation, 200);
